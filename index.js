@@ -10,16 +10,6 @@
  * - Pair Code implementation inspired by TechGod143 & DGXEON
  */
 require('./settings')
-
-// The Signal library prints a huge dump every time a chat session is renewed. That floods the console and wastes CPU,
-// so these lines are hidden (real errors are not touched).
-{
-    const _noisy = /^(Closing (open )?session|Opening session|Removing old closed session|Migrating session|Session already (closed|open))/
-    for (const _m of ['info', 'log', 'warn']) {
-        const _o = console[_m].bind(console)
-        console[_m] = (...a) => { if (typeof a[0] === 'string' && _noisy.test(a[0])) return; _o(...a) }
-    }
-}
 const { Boom } = require('@hapi/boom')
 const fs = require('fs')
 const chalk = require('chalk')
@@ -174,14 +164,6 @@ async function startXeonBotInc() {
             }
             try {
                 const mek = chatUpdate.messages[0]
-                if (mek && !mek.message) {
-                    // a message WhatsApp delivered but this bot could not decrypt yet (statuses, view-once, chats...)
-                    global.__undecrypted = (global.__undecrypted || 0) + 1
-                    if (!global.__undecryptedTimer) global.__undecryptedTimer = setTimeout(() => {
-                        console.log(`🔐 ${global.__undecrypted} message(s) could not be decrypted yet (status / view-once / chats). WhatsApp retries these on its own.`)
-                        global.__undecrypted = 0; global.__undecryptedTimer = null
-                    }, 20000)
-                }
                 if (!mek || !mek.message) return
 
                 // never act twice, and never act on old / late-delivered messages (see lib/messageGuard.js)
