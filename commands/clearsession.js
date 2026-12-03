@@ -69,7 +69,7 @@ async function clearSessionCommand(sock, chatId, msg) {
 
         // Delete files
         for (const file of files) {
-            if (file === 'creds.json') {
+            if (file === 'creds.json' || file === 'compact-auth.json' || file === 'compact-auth.json.tmp') {
                 // Skip creds.json file
                 continue;
             }

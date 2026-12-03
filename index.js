@@ -88,7 +88,11 @@ const question = (text) => {
 async function startXeonBotInc() {
     try {
         let { version, isLatest } = await fetchLatestBaileysVersion()
-        const { state, saveCreds } = await useMultiFileAuthState(`./session`)
+        // One-file session store (avoids the host's "high file creation rate" shutdown, see lib/compactAuth.js)
+        let authBundle
+        try { authBundle = await require('./lib/compactAuth')('./session') }
+        catch (e) { console.error('Compact session store failed, using the normal one:', e.message); authBundle = await useMultiFileAuthState(`./session`) }
+        const { state, saveCreds } = authBundle
         const msgRetryCounterCache = new NodeCache()
 
         const XeonBotInc = makeWASocket({
